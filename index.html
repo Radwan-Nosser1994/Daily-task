@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متتبّع يومي | العادات والمهام</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#718096;--blue:#356ae6;--green:#15966b;--orange:#d98216;--red:#d94b55;--line:#e7ebf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b82,#3976e8);color:#fff;padding:24px 18px 30px}
+.wrap{max-width:1050px;margin:auto}header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 8px}.sub{opacity:.85;font-size:14px}.clock{text-align:left;font-size:14px;line-height:1.8}
+.clock strong{font-size:23px;display:block;direction:ltr}
+main{max-width:1050px;margin:-15px auto 40px;padding:0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat,.panel,.section-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #1b31500a}
+.stat{padding:15px}.stat span{display:block;color:var(--muted);font-size:13px}.stat b{font-size:25px;display:block;margin-top:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,.tab{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+.tab{background:#e9eef9;color:#29436f}.tab.active{background:var(--blue);color:white}
+.panel{padding:18px}.panel h2{margin:0 0 14px;font-size:20px}
+.formgrid{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;margin-bottom:16px}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;font:inherit;color:var(--ink);min-width:0}
+.primary{background:var(--blue);color:#fff}.success{background:var(--green);color:#fff}.danger{background:#fff0f0;color:var(--red)}.soft{background:#edf2fb;color:#34517e}
+.item{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0;background:#fff}
+.item .info{flex:1;min-width:0}.item .name{font-weight:bold;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:5px}
+.item.done .name{text-decoration:line-through;color:var(--muted)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.notice{background:#fff8e9;border:1px solid #f4dfb8;color:#805515;border-radius:12px;padding:12px;font-size:13px;margin:12px 0}
+.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,1fr)}.formgrid{grid-template-columns:1fr 1fr}.formgrid input:first-child{grid-column:1/-1}.formgrid button{grid-column:1/-1}.item{align-items:flex-start}.actions{max-width:120px}.clock{ text-align:right}}
+@media(max-width:420px){.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}.stat span{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div><h1>متتبّع العادات والمهام</h1><div class="sub" id="greeting">أهلاً بك</div></div>
+ <div class="clock"><strong id="clock">--:--:--</strong><span id="today"></span></div>
+</div></header>
+<main>
+ <section class="stats">
+  <div class="stat"><span>مهام اليوم</span><b id="taskCount">0</b></div>
+  <div class="stat"><span>عادات اليوم المنجزة</span><b id="habitCount">0</b></div>
+  <div class="stat"><span>مواعيد هامة مفتوحة</span><b id="eventCount">0</b></div>
+ </section>
+ <div class="tabs">
+  <button class="tab active" data-tab="tasks">المهام اليومية</button>
+  <button class="tab" data-tab="habits">العادات الثابتة</button>
+  <button class="tab" data-tab="events">المواعيد الهامة</button>
+  <button class="tab" data-tab="archive">الأرشيف</button>
+ </div>
+ <section class="panel" id="tasks">
+  <h2>المهام اليومية</h2>
+  <form class="formgrid" id="taskForm">
+   <input id="taskName" placeholder="اكتب المهمة..." required maxlength="100">
+   <input id="taskTime" type="time" aria-label="وقت المهمة (اختياري)">
+   <select id="taskPriority"><option value="عادية">عادية</option><option value="مهمة">مهمة</option><option value="عاجلة">عاجلة</option></select>
+   <button class="primary">إضافة مهمة</button>
+  </form>
+  <div class="small">المهمة المكتملة تُؤرشف. المهمة غير المكتملة تنتقل لليوم التالي تلقائياً عند فتح التطبيق في يوم جديد.</div>
+  <div id="taskList"></div>
+ </section>
+ <section class="panel hidden" id="habits">
+  <h2>العادات الثابتة</h2>
+  <form class="formgrid" id="habitForm">
+   <input id="habitName" placeholder="مثال: قراءة 20 دقيقة" required maxlength="100">
+   <input id="habitTime" type="time" aria-label="وقت التذكير (اختياري)">
+   <span class="small" style="align-self:center">تتكرر يومياً</span>
+   <button class="success">إضافة عادة</button>
+  </form>
+  <div class="small">يُسجّل إنجاز كل عادة أو عدم إنجازها يومياً مع الاحتفاظ بسجل الأيام السابقة.</div>
+  <div id="habitList"></div>
+ </section>
+ <section class="panel hidden" id="events">
+  <h2>المواعيد الهامة</h2>
+  <form class="formgrid" id="eventForm">
+   <input id="eventName" placeholder="اسم الموعد..." required maxlength="100">
+   <input id="eventDate" type="date" required>
+   <input id="eventTime" type="time" required>
+   <button class="primary">إضافة موعد</button>
+  </form>
+  <div class="notice">المواعيد الهامة لا تُرحّل تلقائياً. عند عدم إنجاز الموعد، اختر له تاريخاً ووقتاً بديلاً بنفسك.</div>
+  <div id="eventList"></div>
+ </section>
+ <section class="panel hidden" id="archive">
+  <h2>الأرشيف</h2><div id="archiveList"></div>
+ </section>
+ <footer>نسخة أولية تعمل محلياً على هذا الجهاز — بياناتك محفوظة في المتصفح.</footer>
+</main>
+<script>
+const KEY='dailyTracker_v1';
+const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fresh=()=>({user:'مستخدم',lastDate:todayKey(),tasks:[],habits:[],events:[],archive:[],habitLog:{}});
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{db=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function setupUser(){if(!db.user || db.user==='مستخدم'){const n=prompt('اكتب اسم المستخدم:','');if(n&&n.trim()){db.user=n.trim();localStorage.setItem(KEY,JSON.stringify(db));}}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayChange(){
+ const now=todayKey(); if(db.lastDate===now)return;
+ const old=db.lastDate;
+ db.tasks.forEach(t=>{if(!t.done){t.created=now;t.note=`رُحّلت من ${old}`;}});
+ db.tasks=db.tasks.filter(t=>!t.done);
+ db.lastDate=now; localStorage.setItem(KEY,JSON.stringify(db));
+}
+function archiveTask(t){db.archive.unshift({...t,archivedAt:new Date().toISOString(),type:'مهمة'});db.tasks=db.tasks.filter(x=>x.id!==t.id)}
+function render(){
+ const date=new Date();document.getElementById('greeting').textContent=`أهلاً ${db.user}`;
+ document.getElementById('today').textContent=date.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ document.getElementById('taskCount').textContent=db.tasks.length;
+ document.getElementById('habitCount').textContent=db.habits.filter(h=>db.habitLog[todayKey()]?.[h.id]==='done').length;
+ document.getElementById('eventCount').textContent=db.events.filter(e=>!e.done).length;
+ document.getElementById('taskList').innerHTML=db.tasks.length?db.tasks.map(t=>`<div class="item ${t.done?'done':''}"><div class="info"><div class="name">${escapeHTML(t.name)}</div><div class="meta">${t.time?'الوقت: '+t.time+' · ':''}${escapeHTML(t.priority||'عادية')} ${t.note?' · '+escapeHTML(t.note):''}</div></div><div class="actions"><button class="success" onclick="completeTask('${t.id}')">تم</button><button class="danger" onclick="deleteTask('${t.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد مهام اليوم. أضف مهمتك الأولى.</div>';
+ document.getElementById('habitList').innerHTML=db.habits.length?db.habits.map(h=>{let status=db.habitLog[todayKey()]?.[h.id]||'';return `<div class="item ${status==='done'?'done':''}"><div class="info"><div class="name">${escapeHTML(h.name)}</div><div class="meta">${h.time?'تذكير: '+h.time+' · ':''}${status==='done'?'تم الإنجاز':status==='missed'?'لم يتم الإنجاز':'لم يُسجّل بعد'}</div></div><div class="actions"><button class="success" onclick="setHabit('${h.id}','done')">تم</button><button class="soft" onclick="setHabit('${h.id}','missed')">لم يتم</button><button class="danger" onclick="deleteHabit('${h.id}')">حذف</button></div></div>`}).join(''):'<div class="empty">لم تضف عادات ثابتة بعد.</div>';
+ document.getElementById('eventList').innerHTML=db.events.length?db.events.map(e=>`<div class="item"><div class="info"><div class="name">${escapeHTML(e.name)}</div><div class="meta">${e.date} · ${e.time} ${e.done?'· مكتمل':''}</div></div><div class="actions">${e.done?'<span class="small">مؤرشف</span>':`<button class="success" onclick="completeEvent('${e.id}')">تم</button><button class="soft" onclick="rescheduleEvent('${e.id}')">موعد بديل</button>`}<button class="danger" onclick="deleteEvent('${e.id}')">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد مواعيد هامة.</div>';
+ const entries=db.archive;
+ document.getElementById('archiveList').innerHTML=entries.length?entries.map(a=>`<div class="item"><div class="info"><div class="name">${escapeHTML(a.name)}</div><div class="meta">${escapeHTML(a.type)} · ${new Date(a.archivedAt).toLocaleString('ar-EG')}</div></div></div>`).join(''):'<div class="empty">الأرشيف فارغ حالياً.</div>';
+}
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+document.getElementById('taskForm').onsubmit=e=>{e.preventDefault();db.tasks.push({id:id(),name:taskName.value.trim(),time:taskTime.value,priority:taskPriority.value,created:todayKey(),done:false});e.target.reset();save()};
+document.getElementById('habitForm').onsubmit=e=>{e.preventDefault();db.habits.push({id:id(),name:habitName.value.trim(),time:habitTime.value});e.target.reset();save()};
+document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();db.events.push({id:id(),name:eventName.value.trim(),date:eventDate.value,time:eventTime.value,done:false});e.target.reset();save()};
+function completeTask(i){let t=db.tasks.find(x=>x.id===i);if(t){archiveTask(t);save()}}
+function deleteTask(i){if(confirm('حذف هذه المهمة نهائياً؟')){db.tasks=db.tasks.filter(x=>x.id!==i);save()}}
+function setHabit(i,s){db.habitLog[todayKey()]??={};db.habitLog[todayKey()][i]=s;save()}
+function deleteHabit(i){if(confirm('حذف هذه العادة وسجلها المستقبلي؟')){db.habits=db.habits.filter(x=>x.id!==i);save()}}
+function completeEvent(i){let e=db.events.find(x=>x.id===i);if(e){e.done=true;db.archive.unshift({...e,type:'موعد هام',archivedAt:new Date().toISOString()});db.events=db.events.filter(x=>x.id!==i);save()}}
+function rescheduleEvent(i){let e=db.events.find(x=>x.id===i);if(!e)return;let d=prompt('أدخل التاريخ البديل بصيغة YYYY-MM-DD',e.date);if(!d)return;let t=prompt('أدخل الوقت البديل بصيغة HH:MM',e.time);if(!t)return;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)||!/^\\d{2}:\\d{2}$/.test(t)){alert('صيغة التاريخ أو الوقت غير صحيحة');return}e.date=d;e.time=t;save()}
+function deleteEvent(i){if(confirm('حذف هذا الموعد؟')){db.events=db.events.filter(x=>x.id!==i);save()}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>.panel').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab))});
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleTimeString('ar-EG');}
+async function enableNotifications(){if(!('Notification'in window)){alert('المتصفح لا يدعم الإشعارات');return}let p=await Notification.requestPermission();alert(p==='granted'?'تم تفعيل الإشعارات أثناء فتح التطبيق.':'لم يتم منح إذن الإشعارات.')}
+function reminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date(),date=todayKey(),time=now.toTimeString().slice(0,5);[...db.tasks.map(x=>({...x,kind:'مهمة'})),...db.habits.map(x=>({...x,kind:'عادة'}))].forEach(x=>{if(x.time===time){let k=`rem_${date}_${x.id}_${time}`;if(!sessionStorage.getItem(k)){new Notification(`موعد ${x.kind}: ${x.name}`,{body:'حان وقت المتابعة.'});sessionStorage.setItem(k,'1')}}});db.events.filter(x=>x.date===date&&x.time===time&&!x.done).forEach(x=>{let k=`event_${date}_${x.id}_${time}`;if(!sessionStorage.getItem(k)){new Notification(`موعد هام: ${x.name}`,{body:'حان موعدك المحدد.'});sessionStorage.setItem(k,'1')}})}
+const notifyBtn=document.createElement('button');notifyBtn.className='soft';notifyBtn.textContent='تفعيل الإشعارات';notifyBtn.style.cssText='position:fixed;bottom:14px;left:14px;z-index:5';notifyBtn.onclick=enableNotifications;document.body.appendChild(notifyBtn);
+setupUser();dayChange();render();tick();setInterval(()=>{tick();dayChange();reminders()},15000);
+</script>
+</body></html>
